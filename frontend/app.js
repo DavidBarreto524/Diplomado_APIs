@@ -1,4 +1,7 @@
-const API_URL = "http://localhost:3001/api/marcas-motos";
+/** VPIC permite CORS desde el navegador (incluido github.io). No hace falta backend para Pages. */
+const VPIC_MOTORCYCLE_URL =
+  "https://vpic.nhtsa.dot.gov/api/vehicles/GetMakesForVehicleType/motorcycle?format=json";
+
 const LOGOTYPES_URL =
   "https://cdn.jsdelivr.net/gh/avto-dev/vehicle-logotypes@2.x/src/vehicle-logotypes.json";
 
@@ -80,6 +83,19 @@ async function loadLogoMap() {
   return logoMapCache;
 }
 
+async function fetchMarcasMotosDesdeVpic() {
+  const response = await fetch(VPIC_MOTORCYCLE_URL);
+  if (!response.ok) {
+    throw new Error("No se pudo obtener las marcas desde VPIC");
+  }
+
+  const data = await response.json();
+  return (data.Results || []).map((item) => ({
+    id: item.MakeId,
+    nombre: item.MakeName
+  }));
+}
+
 function createLogoPlaceholder(nombre) {
   const div = document.createElement("div");
   div.className = "card-logo-placeholder";
@@ -134,16 +150,10 @@ async function loadPosts() {
   loadButton.disabled = true;
 
   try {
-    const [marcasResponse, logoMap] = await Promise.all([
-      fetch(API_URL),
+    const [marcasBase, logoMap] = await Promise.all([
+      fetchMarcasMotosDesdeVpic(),
       loadLogoMap().catch(() => ({}))
     ]);
-
-    if (!marcasResponse.ok) {
-      throw new Error("No se pudo obtener la informacion del servidor");
-    }
-
-    const marcasBase = await marcasResponse.json();
 
     allBrands = marcasBase.map((m) => ({
       ...m,
@@ -159,7 +169,8 @@ async function loadPosts() {
     statusText.textContent = `Se cargaron ${allBrands.length} marcas de motos`;
     counterText.textContent = `Logos resueltos en el navegador: ${conLogo} marcas con imagen`;
   } catch (error) {
-    statusText.textContent = "Error al cargar datos. Revisa que el backend este activo.";
+    statusText.textContent =
+      "Error al cargar datos. Comprueba tu conexion o si VPIC / el CDN de logos estan disponibles.";
     counterText.textContent = "No se pudo obtener informacion";
   } finally {
     loadButton.disabled = false;

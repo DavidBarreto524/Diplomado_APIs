@@ -1,11 +1,15 @@
-# Proyecto JavaScript: Frontend + Backend con API Publica
+# Proyecto JavaScript: marcas de moto + logos
 
-Este proyecto tiene:
+- **`frontend`**: HTML, CSS y JavaScript. Lista marcas de moto desde **VPIC** (API publica NHTSA) y logos desde **vehicle-logotypes** (CDN jsDelivr). Funciona en **GitHub Pages** sin backend.
+- **`backend`**: Express opcional que reproduce el mismo listado de VPIC en `GET /api/marcas-motos` (util si prefieres desarrollo local sin CORS o quieres capa propia mas adelante).
 
-- `backend`: API en Express que consume [JSONPlaceholder](https://jsonplaceholder.typicode.com/).
-- `frontend`: HTML, CSS y JavaScript que consumen el backend y muestran resultados.
+## Frontend local
 
-## 1) Ejecutar backend
+Abre `frontend/index.html` en el navegador o usa Live Server.
+
+Pulsa **Cargar marcas**. No necesitas levantar el backend para que funcione el frontend.
+
+## Backend opcional
 
 ```bash
 cd backend
@@ -13,19 +17,22 @@ npm install
 npm start
 ```
 
-El backend queda en:
-
 - `http://localhost:3001`
-- Endpoint: `http://localhost:3001/api/posts`
+- `GET /api/marcas-motos` devuelve `{ id, nombre }` desde VPIC.
 
-## 2) Ejecutar frontend
+El frontend actual **no usa** este endpoint; consume VPIC directamente.
 
-Abre `frontend/index.html` en el navegador.
+## GitHub Pages (GitHub Actions)
 
-Tambien puedes usar Live Server en Cursor/VS Code para una mejor experiencia.
+1. Sube el repo a GitHub (rama `main` o `master`).
+2. En el repo: **Settings → Pages**.
+3. En **Build and deployment → Source**, elige **GitHub Actions** (no “Deploy from a branch” si usas el workflow incluido).
+4. Haz push a `main`/`master`: el workflow **Desplegar GitHub Pages** publica el contenido de la carpeta **`frontend/`**.
 
-## Flujo de consumo
+La URL sera algo como `https://TU_USUARIO.github.io/NOMBRE_DEL_REPO/`.
 
-1. Frontend llama a `http://localhost:3001/api/posts`
-2. Backend llama a `https://jsonplaceholder.typicode.com/posts?_limit=12`
-3. Backend devuelve datos al frontend
+## Flujo en el navegador
+
+1. `fetch` a VPIC: motocicletas → `Results` → `{ id: MakeId, nombre: MakeName }`.
+2. `fetch` al JSON de logos en jsDelivr → se empareja por nombre/slug.
+3. Cada `<img>` pide la imagen directamente al CDN de los logos.
