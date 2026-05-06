@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marcas de Motos - API Publica</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="hero">
+        <p class="pill">API Publica + JavaScript</p>
+        <h1>Marcas de Motos</h1>
+        <p class="subtitle">
+          Las marcas vienen del backend (VPIC); el catalogo de logos y las imagenes se consultan desde tu
+          navegador al CDN publico.
+        </p>
+      </header>
+
+      <section class="controls">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Escribe una marca... Ej: Yamaha"
+          disabled
+        />
+        <div class="actions">
+          <button id="load-btn">Cargar marcas</button>
+          <button id="clear-btn" class="btn-secondary" disabled>Limpiar</button>
+        </div>
+      </section>
+
+      <div class="stats">
+        <p id="status"></p>
+        <p id="counter">Aun no hay datos cargados</p>
+      </div>
+
+      <section id="posts" class="grid"></section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
